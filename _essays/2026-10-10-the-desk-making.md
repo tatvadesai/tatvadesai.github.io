@@ -2,7 +2,7 @@
 layout: essay
 title: "the desk"
 date: 2026-10-10
-last_modified_at: 2026-10-28
+last_modified_at: 2026-12-11
 permalink: /essays/the-desk-making/
 published: true
 ---
@@ -11,26 +11,26 @@ published: true
 
 **10 desks · 4 companies · 16 rounds · 160 live valuations**
 
-The Desk began with a product problem: how do you make company valuation feel like a real decision, then run that decision smoothly in a crowded classroom?
+Most college valuation competitions end with a slide deck. Teams spend a week building a spreadsheet, present a number, and walk away. Nobody ever has to live with the price they named.
 
-I designed The Desk for Finomaniac at BITS Pilani. Teams study a company, submit what they think it is worth, then trade against the market price made from everyone’s numbers. The true value stays hidden until the company's final round. Each decision has a cost, and every team has to decide when to act and when to pass.
+When I was running Finomaniac, the finance club at BITS Pilani, I wanted to build a game where a valuation actually committed you to something. Teams would study a company, name what they thought it was worth, and then trade against a market price made from everyone's numbers. The true value would stay hidden until the company's last round.
 
-My work covered the game loop, information design, player and organiser interfaces, the room display, and rehearsal changes. I started with a single-browser prototype, tested the rules with scripted desks, and used the live rehearsal to find problems that a screen mock-up could not reveal.
+I started with a single-browser prototype, ran scripted desks against the rules to see how people might break them, and built the live app for a room of ten teams.
 
 <figure class="project-plate">
-  <img src="{{ '/assets/img/essays/the-desk-room-essay.webp' | relative_url }}" alt="a wide view of the classroom during the desk" loading="lazy">
+  <img src="{{ '/assets/img/essays/the-desk-room-essay.webp' | relative_url }}" alt="a wide view of the classroom during the desk">
   <figcaption>the desk, live at bits pilani.</figcaption>
 </figure>
 
-## a game mechanic that shapes behaviour
+## a rule that stops bluffing
 
-Each round gives every team public company information and one private fact. Teams submit a valuation. The median of those valuations becomes the market price.
+Each round gives every team public company numbers and one private fact. Teams submit a valuation, and the median of those numbers becomes the market price.
 
-The valuation also limits the trade a team can make. A bid above the market allows a buy or a pass. A bid below the market allows a sell or a pass. A bid at the market allows a pass. Passing is always free.
+The trick is what happens next. Your valuation restricts the trade you can make. If you bid above the market, you can only buy or pass. If you bid below the market, you can only sell or pass. If you land on the market price, you can only pass. Passing is always free.
 
-This binding rule connects a team's stated belief to its next action. A team cannot submit an artificially low number to pull down the market, then buy at the lower price. Its own bid sets the side of the market it can take.
+Without that rule, a team could submit an absurdly low number to drag the market down and then buy at the cheap price. Binding the trade to the bid kills that trick. If you claim a company is worth less than everyone else thinks, the game holds you to it.
 
-I kept settlement simple. There are no shares or cash balances. Each trade is a one-unit bet, settled against the company’s true value after its final round:
+Settlement has no shares or cash balances. Every trade is a one-unit bet settled against the company's true value after its final round:
 
 ```text
 BUY:  true value − entry price − fee
@@ -38,68 +38,62 @@ SELL: entry price − true value − fee
 PASS: 0
 ```
 
-The fee is ₹5 crore per trade. In round two of Annapurna Dairy, the market price was ₹601 crore and the hidden true value was ₹643 crore. A buy settled at `643 − 601 − 5 = 37` crore. A sell settled at `601 − 643 − 5 = −47` crore. The fee made a small apparent edge less attractive.
+Each trade costs ₹5 crore. In round two of Annapurna Dairy, the market price was ₹601 crore and the hidden true value was ₹643 crore. A buy settled at `643 − 601 − 5 = 37` crore, and a sell settled at `601 − 643 − 5 = −47` crore. The fee is small, but it makes thin guesses unprofitable.
 
-We compared the median with the mean and trimmed mean in simulations. One extreme bid can shift an average. The median is harder for a small group to move and easy to explain in the room. It does not stop a large enough group from coordinating.
+I tested the median against the mean and trimmed mean in simulations. One wild bid can yank an average across the room. The median is harder for one or two desks to move, and you can explain it aloud in five seconds. A big enough coalition can still move it, of course, but it handles lone outliers well.
 
-I chose not to deduct points for valuation error. A penalty would treat an honest mistake like a bluff and could reward cautious guesses. Teams ranked by trading profit and loss, with valuation error as the tiebreaker.
+## three screens in one room
 
-## designing the interface around the game
+A live room has three different jobs happening at once. A team needs its private fact and a box to type one number. The organiser needs to control the clock and see who has submitted. Everyone else needs a shared view of the company and the price.
 
-The Desk had three audiences in one room. A team needed to read its private fact and enter one number. The organiser needed to run the round and see where the room stood. Everyone else needed a shared view of the company and the market.
-
-I designed a separate screen for each job. The team screen kept the company information, private fact, timer and valuation input together. The organiser console showed phase controls and submission status. The projector carried the shared company view, countdown and market reveal.
-
-I also gave the screens one visual language: a paper dossier with cream surfaces, dark ink and stamped accents. Serif type set company names and market prices apart. Sans-serif type carried interface labels. Monospaced numbers made bids, prices and countdowns easy to scan. On the team screen, the valuation field was the largest control because entering a number was the main action in that phase.
+Putting those on separate screens solved half the clutter right away.
 
 <figure class="project-plate">
-  <img src="{{ '/assets/img/essays/the-desk-bid-screen.webp' | relative_url }}" alt="the participant desk screen during a valuation round" loading="lazy">
+  <img src="{{ '/assets/img/essays/the-desk-bid-screen.webp' | relative_url }}" alt="the participant desk screen during a valuation round">
   <figcaption>the team screen puts the information and valuation action in one place.</figcaption>
 </figure>
 
-The first version revealed the market and opened trading as soon as the last valuation arrived. In a room, that gave teams little time to notice the price. I split the round into four steps: submit valuations, lock bids, reveal the market on the projector, then open the trade window. Each screen now had one clear job in the sequence.
+The first version revealed the market price and opened trading the instant the last bid arrived. In a real room, that was too fast; teams were still looking up at the projector while the trade clock was already ticking. Splitting each round into four steps fixed the pacing: submit valuations, lock bids, show the market price on the projector, then open the trade window.
 
-I also removed the permanent leaderboard from the projector during rounds. It pulled attention toward rank while teams needed to read the case. The organiser could show standings between companies. During a round, the projector showed the clock and company facts. It showed how many teams had submitted without naming the teams still working.
+I also took the permanent leaderboard off the projector during rounds. Watching ranks jump around pulls attention away from the company numbers. The organiser could still put standings up between companies. During a round, the projector showed the clock, the public facts, and how many desks had submitted, without naming the teams still working.
 
-The room display also had to protect hidden information. If it showed live profit and loss before the final round, teams could work backwards to estimate the true value. The server sent each screen only the information its role needed.
+The server also had to filter what each screen received. If the projector or a team browser got live profit and loss before the final round, someone could work backwards to the hidden true value. Each screen only received the slice of state its role was allowed to see.
 
 <figure class="project-plate">
-  <img src="{{ '/assets/img/essays/the-desk-screen-essay.webp' | relative_url }}" alt="the room screen during a company reveal" loading="lazy">
-  <figcaption>the projector gave the room one shared view of the market reveal.</figcaption>
+  <img src="{{ '/assets/img/essays/the-desk-screen-essay.webp' | relative_url }}" alt="the room screen showing the settled true value for titanplay studios">
+  <figcaption>the projector during the final true-value reveal for titanplay studios.</figcaption>
 </figure>
 
 <figure class="project-plate">
-  <img src="{{ '/assets/img/essays/the-desk-console.webp' | relative_url }}" alt="the organiser console with phase controls and desk status" loading="lazy">
+  <img src="{{ '/assets/img/essays/the-desk-console.webp' | relative_url }}" alt="the organiser console with phase controls and desk status">
   <figcaption>the organiser console showed the controls and the state of each desk.</figcaption>
 </figure>
 
-## useful information without a suggested answer
+## clues that actually move the number
 
-The first question bank had a weak incentive: the public estimate sat close to the true value, while private clues added little useful information. In the lab, ignoring a clue could be a sensible strategy.
+The first question bank had a quiet flaw. The public estimate sat too close to the true value, and the private clues barely moved it. In the lab, you could ignore your private fact and still do fine.
 
-I changed the clues so each one described a real part of the business, such as a margin, debt line or contracted asset. A private fact could now change how a team read the public assumptions. The interface did not suggest a valuation or offer a midpoint button. Teams had to decide what the fact meant.
+I rewrote the clues so each one pointed to a real part of the business, like a margin, a debt line, or a contracted asset. All four companies (Annapurna Dairy, Cauvery Diagnostics, Deccan Sun Power, and TitanPlay Studios) were sized to fit the ₹0 to ₹999 crore bid window while staying inside real Indian sector multiples. In Annapurna Dairy, the public numbers (₹400 crore revenue, 9 to 11% EBITDA margin, 16 to 18x multiple, ₹80 crore net debt) implied a ₹600 crore base. A team's private margin fact moved operations toward ₹634 crore before one-time items brought the true value to ₹643 crore. The interface never suggested a valuation or gave you a midpoint button. You had to turn the fact into rupees yourself.
 
-Private information creates a fairness problem too. Random draws can give one team several bearish facts in a row. Seeded redraws kept each team’s net fact distortion within ₹25 crore for a company. I also shaped each company’s price path to overshoot or correct at least once. A straight trend would make copying momentum more useful than reading the case.
+Private facts introduce a fairness problem, though. Pure random draws can hand one desk bearish clues four rounds in a row. Seeded redraws kept each desk's net distortion within ₹25 crore for a company. I also shaped each company's path to overshoot or correct at least once, because a straight line up or down rewards copying momentum over reading the case.
 
-## prototype, rehearse, revise
+## what broke in rehearsal
 
-I kept the rule engine separate from the interface, with its own test suite. The browser prototype and event app used the same engine. Scripted desks let me replay rounds and check how different bidding styles behaved before the live event.
+I kept the rule engine separate from the interface, with no browser dependencies and 195 automated assertions. Both the offline prototype and the live event app ran the same engine copy. Scripted desks and Monte Carlo runs let me replay rounds and watch how different bidding styles behaved before anyone sat down in the room.
 
-The event app went through three stages: an offline browser lab, a Vercel and Supabase version, then a Node server and local PostgreSQL database on the event Mac, connected to the room through a Cloudflare Tunnel. The server owned the clock and checked each action. Browsers sent requests; they did not decide whether a trade was legal.
+The app went through three versions: an offline browser lab, a Vercel and Supabase deployment, and finally a Node server with local PostgreSQL on the event Mac, exposed to the room through a Cloudflare Tunnel. The hosted version had too much latency during live rounds, so moving the server and database into the room made transitions predictable. One Node process serialized every write so simultaneous bids could not overwrite each other, owned the clock, and pushed lightweight WebSocket invalidations so browsers refetched their own view.
 
-The rehearsal exposed issues beyond the rules. Rounds could close after thirty seconds even when the setting was three and a half minutes. Three of four companies ended with no trades. I fixed the minimum bidding window so a round could not rush ahead while teams were still reading.
+The live rehearsal caught bugs that unit tests missed. Rounds were closing in thirty seconds even when the clock was set to three and a half minutes, and three of four companies ended with zero trades. Fixing the minimum bidding window stopped rounds from racing ahead while teams were still reading.
 
-The timeout rule also needed work. A missed clock could replace a quiet team with an automated seat and discard its later bids. I changed it so the team kept its seat and carried its own last valuation forward. A missed trade became an automatic pass, and the team could take control again next round. The organiser could pause for a break or end the game early while keeping the completed standings.
+Timeouts were also too harsh. A missed clock used to replace a quiet team with an automated seat and throw away its later bids. I changed it so the desk kept its seat, carried its own last valuation forward, took an automatic pass if it missed a trade, and resumed normally next round. The organiser could also pause for a break or end the game early while keeping completed standings.
 
 <figure class="project-plate">
-  <img src="{{ '/assets/img/essays/the-desk-team-essay.webp' | relative_url }}" alt="a team at a laptop while the market is shown on the projector" loading="lazy">
-  <figcaption>a team at its desk as the room follows the market reveal.</figcaption>
+  <img src="{{ '/assets/img/essays/the-desk-team-essay.webp' | relative_url }}" alt="teams talking around a desk after the final company reveal">
+  <figcaption>teams debriefing after the final company reveal.</figcaption>
 </figure>
 
-## what the event showed
+## what happened in the room
 
-On 25 September, ten desks played four companies over sixteen rounds and submitted 160 live valuations. The final record shows 42 passes: two at-market, 39 voluntary and one automatic pass after a decision clock expired. The count confirms that teams used the option to sit out. It does not tell us why they chose it.
+On 25 September, ten desks played four companies over sixteen rounds and submitted 160 live valuations. The log shows 42 passes: 2 at-market, 39 voluntary, and 1 automatic pass when a decision clock ran out. Teams used the option to sit out, even if the log cannot tell us why.
 
-For the next run, I would add a clue review to the rehearsal checklist: verify each fact against a worked valuation sheet, then check that its wording matches the company information on screen.
-
-The design test was whether the market made sense both to one team and to the room. The bid had to constrain incentives, the clue had to change a team's view, and the screen sequence had to make the market legible to everyone at once.
+Midway through the event, the Cloudflare Tunnel rotated its connection and desks briefly hit network errors. The room recovered on its own without losing a bid. Sessions stayed valid in local PostgreSQL so a dropped socket never signed anyone out, 12-second fetch timeouts kept stalled requests from freezing screens, and WebSockets reconnected with exponential backoff to pull the latest state as soon as the tunnel came back.
